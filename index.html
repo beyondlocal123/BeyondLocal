@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beyond Local | Web con cuentas por pestañas</title>
+<style>
+:root{
+  --primary:#0f8b74;--primary2:#13b89b;--dark:#071b16;--bg:#f4fbf8;--card:#fff;
+  --text:#17342d;--muted:#667f78;--line:#dbeae5;--soft:#e7f7f1;--soft2:#f6fcf9;
+  --danger:#fff0ef;--dangerText:#b42318;--warn:#fff7df;--warnText:#996500;
+  --ok:#ecfdf3;--okText:#067647;--blue:#eef4ff;--blueText:#1d4ed8;
+  --heroText:#ffffff;--heroMuted:#d9f3ed;--radius:28px;
+  --shadow:0 22px 55px rgba(16,41,34,.10);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:var(--fontFamily, Arial, Helvetica, sans-serif);color:var(--text);
+  background:radial-gradient(circle at top left,rgba(15,139,116,.13),transparent 28%),
+  radial-gradient(circle at right top,rgba(19,184,155,.14),transparent 25%),
+  linear-gradient(180deg,var(--bg),#f8fbff);
+}
+button,input,select,textarea{font:inherit}
+.hidden{display:none!important}
+.header{
+  position:sticky;top:0;z-index:50;background:rgba(244,251,248,.94);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+.nav{
+  max-width:1240px;margin:auto;padding:16px 22px;display:flex;justify-content:space-between;
+  align-items:center;gap:18px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,var(--primary2),#8be2c5);
+  display:grid;place-items:center;font-weight:900;color:#042019;box-shadow:0 12px 28px rgba(18,184,157,.25);overflow:hidden
+}
+.logo img{width:100%;height:100%;object-fit:cover}
+.brand h1{margin:0;font-size:21px;letter-spacing:-.03em}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tab-btn,.btn{
+  border:0;border-radius:15px;padding:12px 16px;font-weight:850;cursor:pointer;transition:.18s;font-size:14px
+}
+.tab-btn{background:var(--card);border:1px solid var(--line);color:#35564e}
+.tab-btn:hover,.tab-btn.active{background:var(--soft);color:var(--primary);border-color:#bde5da}
+.btn:hover,.tab-btn:hover{transform:translateY(-1px)}
+.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:white;box-shadow:0 12px 26px rgba(15,139,116,.22)}
+.secondary{background:var(--card);border:1px solid var(--line);color:var(--text)}
+.dangerBtn{background:var(--danger);color:var(--dangerText);border:1px solid #ffd5d1}
+.container{max-width:1240px;margin:auto;padding:28px 22px}
+.panel-view{display:none}
+.panel-view.active{display:block}
+.card,.panel,.form-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)
+}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.hero-main{
+  min-height:500px;border-radius:38px;padding:46px;color:var(--heroText);position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--heroStart, rgba(13,124,104,.98)),var(--heroEnd, rgba(7,27,22,.98))), var(--heroImage, none); background-size:cover; background-position:center;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center
+}
+.hero-main:after{
+  content:"";position:absolute;inset:0;opacity:.55;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:46px 46px
+}
+.hero-main>*{position:relative;z-index:1}
+.pill{
+  display:inline-flex;width:max-content;padding:8px 12px;border-radius:999px;background:var(--soft);
+  color:var(--primary);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em
+}
+.hero-main .pill{background:rgba(255,255,255,.15);color:#eafffa}
+.hero-main h2{font-size:54px;line-height:1.02;letter-spacing:-.06em;margin:18px 0}
+.hero-main p{color:var(--heroMuted);font-size:17px;line-height:1.75;margin:0;max-width:720px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.side{display:grid;gap:22px}
+.card,.form-card,.panel{padding:28px}
+.card h3,.form-card h3,.panel h3{margin:0 0 12px;font-size:24px;letter-spacing:-.03em}
+.card p,.form-card p,.panel p{color:var(--muted);line-height:1.65;margin:0}
+.preview{padding:20px}
+.dots{display:flex;gap:7px;margin-bottom:16px}.dots span{width:10px;height:10px;border-radius:50%;background:#d7e2de}
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mini{padding:18px;border-radius:20px;background:var(--soft2);border:1px solid #d4eee6}
+.mini small{display:block;color:var(--muted);margin-bottom:7px}.mini strong{font-size:25px}
+.bars{grid-column:1/-1;height:125px;display:flex;align-items:flex-end;gap:13px;padding:15px;border-radius:20px;background:#f4fbf8;border:1px solid #dbeee8}
+.bars div{flex:1;border-radius:14px 14px 5px 5px;background:linear-gradient(180deg,#86e2c1,var(--primary))}
+.b1{height:78%}.b2{height:52%}.b3{height:88%}.b4{height:64%}
+.title{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:28px}
+.title h2{font-size:36px;letter-spacing:-.045em;margin:12px 0 0;line-height:1.1}
+.title p{color:var(--muted);line-height:1.6;margin:8px 0 0;max-width:720px}
+.catalog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.product-card{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 16px 42px rgba(16,41,34,.07)}
+.product-img{height:170px;background:linear-gradient(135deg,var(--soft),#ffffff);display:grid;place-items:center;font-size:44px;font-weight:900;color:var(--primary)}
+.product-body{padding:22px}
+.product-body h3{margin:0 0 8px;font-size:20px}
+.product-body p{margin:0 0 14px;color:var(--muted);line-height:1.55}
+.product-meta{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{font-size:24px;font-weight:900;color:var(--primary)}
+.badge{display:inline-flex;padding:7px 10px;border-radius:999px;font-size:12px;font-weight:850}
+.okb{background:var(--ok);color:var(--okText)}.low{background:var(--warn);color:var(--warnText)}.pending{background:var(--blue);color:var(--blueText)}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:980px;margin:auto}
+.app-grid{display:grid;grid-template-columns:290px 1fr;gap:26px;align-items:start}
+.sidebar{
+  position:sticky;top:98px;padding:22px;border-radius:28px;background:white;border:1px solid var(--line);box-shadow:var(--shadow)
+}
+.sidebar h3{margin:0 0 10px}.sidebar p{margin:0 0 18px;color:var(--muted);line-height:1.55}
+.side-tab{
+  width:100%;text-align:left;display:flex;padding:13px 14px;border-radius:15px;color:#35564e;
+  font-weight:850;background:transparent;border:0;cursor:pointer;margin-bottom:6px
+}
+.side-tab:hover,.side-tab.active{background:var(--soft2);color:var(--primary)}
+.admin-panel{display:none}.admin-panel.active{display:block}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.kpi.highlight{background:linear-gradient(135deg,var(--primary),var(--primary2));color:white}.kpi.highlight span,.kpi.highlight small{color:#dcfff7}
+.kpi span{display:block;color:var(--muted);font-size:12px;font-weight:800}.kpi strong{display:block;margin:8px 0;font-size:26px;letter-spacing:-.04em}.kpi small{color:var(--muted)}
+.form-grid{display:grid;gap:16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;color:#48625a;font-size:13px;font-weight:850}
+input,select,textarea{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:15px;padding:13px 14px;font:inherit;outline:none;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:#7cd7bd;box-shadow:0 0 0 4px rgba(124,215,189,.18)}
+textarea{min-height:110px;resize:vertical}
+.alerts{display:grid;gap:12px;margin:18px 0}.alert{padding:14px;border-radius:17px;background:var(--warn);color:var(--warnText);border:1px solid #ffe6a3;line-height:1.45}.alert.ok{background:var(--ok);color:var(--okText);border-color:#c8eed8}.alert.danger{background:var(--danger);color:var(--dangerText);border-color:#fddfdc}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:22px;background:white}
+table{width:100%;min-width:760px;border-collapse:collapse}
+th,td{padding:14px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:top}
+th{background:#f4faf8;color:#4c665e;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.empty{padding:22px;color:var(--muted);border:1px dashed #bdd8d0;border-radius:18px;background:#f8fffc;line-height:1.55}
+.contact-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:26px}
+.contact-card{padding:34px;border-radius:34px;background:linear-gradient(135deg,#0d7c68,#071b16);color:white;box-shadow:var(--shadow)}
+.contact-card h2{font-size:38px}.contact-card p{color:#d8f1eb;line-height:1.7}
+.notice{padding:15px 18px;border-radius:18px;background:var(--warn);color:var(--warnText);border:1px solid #ffe6a3;line-height:1.55;margin-bottom:22px}
+footer{padding:34px 0 50px;text-align:center;color:var(--muted);font-size:13px}
+
+
+
+
+
+.finance-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+  margin-bottom:22px;
+}
+.finance-config{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin:18px 0;
+}
+.finance-config .mini-config{
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px;
+  background:var(--card);
+}
+.finance-config small{
+  display:block;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+.finance-config strong{
+  font-size:20px;
+}
+.admin-only-note{
+  padding:18px;
+  border-radius:20px;
+  background:var(--ok);
+  color:var(--okText);
+  border:1px solid #c8eed8;
+  line-height:1.55;
+  margin-bottom:18px;
+}
+
+.admin-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.admin-actions .btn{
+  padding:9px 11px;
+  font-size:12px;
+}
+.admin-table input[type="date"]{
+  min-width:145px;
+}
+.admin-summary{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+  margin-bottom:22px;
+}
+.admin-note{
+  padding:18px;
+  border-radius:20px;
+  background:var(--blue);
+  color:var(--blueText);
+  border:1px solid #c7d7fe;
+  margin-bottom:18px;
+  line-height:1.55;
+}
+
+.payment-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+  margin:18px 0;
+}
+.plan-card{
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:20px;
+  background:var(--card);
+}
+.plan-card h4{
+  margin:0 0 8px;
+  font-size:20px;
+}
+.plan-card strong{
+  display:block;
+  font-size:28px;
+  color:var(--primary);
+  margin:10px 0;
+}
+.plan-card p{
+  font-size:14px;
+}
+.status-card{
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:20px;
+  background:linear-gradient(135deg,var(--soft),var(--card));
+  margin-bottom:18px;
+}
+.status-card h4{
+  margin:0 0 8px;
+  font-size:20px;
+}
+.status-line{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.setup-required{
+  padding:18px;
+  border-radius:20px;
+  background:var(--warn);
+  color:var(--warnText);
+  border:1px solid #ffe6a3;
+  line-height:1.55;
+  margin-bottom:18px;
+}
+.setup-required strong{
+  display:block;
+  margin-bottom:6px;
+}
+.side-tab.locked{
+  opacity:.45;
+  cursor:not-allowed;
+}
+.main-locked-note{
+  max-width:1240px;
+  margin:0 auto 22px;
+  padding:15px 18px;
+  border-radius:18px;
+  background:var(--blue);
+  color:var(--blueText);
+  border:1px solid #c7d7fe;
+  line-height:1.55;
+}
+
+.color-preview{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin-top:12px;
+}
+.swatch{
+  min-height:70px;
+  border-radius:18px;
+  border:1px solid var(--line);
+  padding:12px;
+  display:flex;
+  align-items:flex-end;
+  font-size:12px;
+  font-weight:850;
+}
+.swatch.primary-s{background:var(--primary);color:white}
+.swatch.secondary-s{background:var(--primary2);color:white}
+.swatch.bg-s{background:var(--bg);color:var(--text)}
+.swatch.card-s{background:var(--card);color:var(--text)}
+.quick-themes{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+.theme-chip{
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px;
+  background:var(--card);
+  cursor:pointer;
+  font-weight:850;
+  color:var(--text);
+}
+.theme-chip:hover{
+  border-color:var(--primary);
+  color:var(--primary);
+}
+
+@media(max-width:1100px){.hero-grid,.app-grid,.contact-grid,.auth-grid{grid-template-columns:1fr}.catalog-grid{grid-template-columns:1fr 1fr}.hero-main h2{font-size:44px}.sidebar{position:relative;top:auto}}
+@media(max-width:760px){.nav{align-items:flex-start}.hero-main{padding:28px;min-height:auto}.hero-main h2{font-size:34px}.title{flex-direction:column;align-items:flex-start}.row,.kpis,.catalog-grid{grid-template-columns:1fr}.container{padding:18px}.tabs{width:100%}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="nav">
+    <div class="brand">
+      <div class="logo" id="brandLogo">BL</div>
+      <div>
+        <h1 id="navBusiness">Tu negocio digital</h1>
+        <p id="navTagline">Organizado con Beyond Local</p>
+      </div>
+    </div>
+
+    <nav class="tabs" id="publicTabs">
+      <button class="tab-btn active" data-tab="home">Inicio</button>
+      <button class="tab-btn" data-tab="catalog">Catálogo</button>
+      <button class="tab-btn" data-tab="contact">Contacto</button>
+      <button class="tab-btn" data-tab="account" id="accountTab">Cuenta</button>
+      <button class="tab-btn hidden" data-tab="admin" id="adminTab">Panel interno</button>
+      <button class="tab-btn hidden" data-tab="superadmin" id="superAdminTab">Pagos Beyond Local</button>
+      <button class="tab-btn hidden" data-tab="financeadmin" id="financeAdminTab">Finanzas Beyond Local</button>
+    </nav>
+
+    <div class="tabs">
+      <span id="userEmail" style="font-size:12px;color:var(--muted)"></span>
+      <button class="btn secondary hidden" id="logoutBtn">Salir</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="container panel-view active" id="tab-home">
+  <div class="hero-grid">
+    <div class="hero-main">
+      <span class="pill" id="heroCategory">Negocio local digitalizado</span>
+      <h2 id="heroTitle">Una web propia para mostrar y administrar tu negocio.</h2>
+      <p id="heroDescription">Esta página funciona como presencia digital y herramienta interna para controlar productos, ventas, gastos, clientes y pedidos.</p>
+      <div class="hero-actions">
+        <button class="btn light" data-tab="catalog">Ver productos</button>
+        <button class="btn ghost" data-tab="admin">Administrar negocio</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3 id="aboutTitle">Sobre el negocio</h3>
+        <p id="aboutText">Configura el nombre, descripción, dirección, WhatsApp y colores para que esta web parezca propia de cada cliente.</p>
+      </div>
+      <div class="card preview">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="preview-grid">
+          <div class="mini"><small>Ventas</small><strong id="heroSales">$0,00</strong></div>
+          <div class="mini"><small>Utilidad</small><strong id="heroProfit">$0,00</strong></div>
+          <div class="bars"><div class="b1"></div><div class="b2"></div><div class="b3"></div><div class="b4"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container panel-view" id="tab-catalog">
+  <div class="title">
+    <div><span class="pill">Catálogo digital</span><h2 id="catalogTitle">Productos y servicios</h2></div>
+    <p>Los productos del negocio aparecen aquí como catálogo público. El stock se controla desde el panel interno.</p>
+  </div>
+  <div class="catalog-grid" id="catalogGrid"></div>
+</section>
+
+<section class="container panel-view" id="tab-contact">
+  <div class="contact-grid">
+    <div class="contact-card">
+      <span class="pill" style="background:rgba(255,255,255,.14);color:#e8fffa">Contacto</span>
+      <h2 id="contactTitle">Visítanos o escríbenos</h2>
+      <p id="contactInfo">Completa la información del negocio en el panel interno para mostrar dirección, WhatsApp y descripción personalizada.</p>
+    </div>
+    <div class="form-card">
+      <h3>Enviar consulta</h3>
+      <p>Formulario visible para clientes del negocio.</p>
+      <form id="contactForm" class="form-grid">
+        <label>Nombre<input name="name" required></label>
+        <label>WhatsApp<input name="phone"></label>
+        <label>Mensaje<textarea name="message"></textarea></label>
+        <button class="btn primary" type="submit">Guardar consulta</button>
+      </form>
+      <div id="contactResult" style="margin-top:18px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="container panel-view" id="tab-account">
+  <div id="setupNotice" class="notice hidden">Para que las cuentas funcionen, Firebase debe estar configurado en el archivo.</div>
+  <div class="title">
+    <div><span class="pill">Cuentas en internet</span><h2>Ingresa o crea una cuenta para guardar tu negocio.</h2></div>
+    <p>Cada usuario guarda su información en la nube. Los datos se separan por cuenta, así un negocio no modifica la información de otro.</p>
+  </div>
+  <div class="auth-grid">
+    <div class="form-card">
+      <h3>Crear cuenta</h3>
+      <p>Registra un correo y contraseña para administrar un negocio.</p>
+      <form id="registerForm" class="form-grid">
+        <label>Correo<input type="email" name="email" required></label>
+        <label>Contraseña<input type="password" name="password" minlength="6" required></label>
+        <button class="btn primary" type="submit">Crear cuenta</button>
+      </form>
+    </div>
+    <div class="form-card">
+      <h3>Iniciar sesión</h3>
+      <p>Accede al panel privado de tu negocio.</p>
+      <form id="loginForm" class="form-grid">
+        <label>Correo<input type="email" name="email" required></label>
+        <label>Contraseña<input type="password" name="password" required></label>
+        <button class="btn primary" type="submit">Ingresar</button>
+      </form>
+      <div id="authMessage" style="margin-top:16px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="container panel-view" id="tab-admin">
+  <div class="title">
+    <div><span class="pill">Panel interno</span><h2>Administración del negocio</h2></div>
+    <p>La administración ahora funciona por pestañas. Cada cuenta controla su propia información.</p>
+  </div>
+  <div id="mainLockedNote" class="main-locked-note hidden">
+    Primero completa la configuración inicial del negocio. Después se habilitan el catálogo, productos, ventas, gastos, clientes y pedidos.
+  </div>
+
+  <div class="empty hidden" id="panelLocked">Inicia sesión para administrar productos, ventas, gastos, clientes y pedidos.</div>
+
+  <div class="app-grid" id="adminArea">
+    <aside class="sidebar">
+      <h3>Menú interno</h3>
+      <p>Elige una pestaña para administrar el negocio.</p>
+      <button class="side-tab active" data-admin-tab="dashboard">Resumen</button>
+      <button class="side-tab" data-admin-tab="config">Personalizar web</button>
+      <button class="side-tab" data-admin-tab="payment">Plan y pago</button>
+      <button class="side-tab" data-admin-tab="products">Productos</button>
+      <button class="side-tab" data-admin-tab="sales">Ventas</button>
+      <button class="side-tab" data-admin-tab="expenses">Gastos</button>
+      <button class="side-tab" data-admin-tab="clients">Clientes</button>
+      <button class="side-tab" data-admin-tab="orders">Pedidos</button>
+      <button class="side-tab" data-admin-tab="public-link">Enlace público</button>
+    </aside>
+
+    <div>
+      <div class="admin-panel active" id="admin-dashboard">
+        <div class="panel">
+          <h3>Resumen del negocio</h3><p>Indicadores calculados con la información registrada en la cuenta.</p><br>
+          <div class="kpis">
+            <div class="kpi highlight"><span>Ventas</span><strong id="salesTotal">$0,00</strong><small>Ingresos</small></div>
+            <div class="kpi"><span>Gastos</span><strong id="expenseTotal">$0,00</strong><small>Egresos</small></div>
+            <div class="kpi"><span>Utilidad</span><strong id="profitTotal">$0,00</strong><small>Estimación</small></div>
+          </div>
+          <div id="alertsBox" class="alerts"></div>
+          <div class="table-wrap"><table><thead><tr><th>Tipo</th><th>Detalle</th><th>Estado / Categoría</th><th>Valor</th></tr></thead><tbody id="recordsTable"></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="admin-config">
+        <div class="form-card">
+          <div id="setupRequiredBox" class="setup-required hidden">
+            <strong>Configuración inicial obligatoria</strong>
+            Antes de usar el panel, primero completa los datos básicos del negocio. Esta información permite que la página funcione como una web personalizada para cada cliente.
+          </div>
+          <h3 id="customizationTitle">Personalizar web del cliente</h3>
+          <p id="customizationText">La página cambia de nombre, estilo y contenido para parecer la web propia de cada negocio.</p>
+          <form id="businessForm" class="form-grid">
+            <div class="quick-themes">
+              <button type="button" class="theme-chip" data-theme="verde">Verde profesional</button>
+              <button type="button" class="theme-chip" data-theme="azul">Azul comercial</button>
+              <button type="button" class="theme-chip" data-theme="rosa">Rosa boutique</button>
+              <button type="button" class="theme-chip" data-theme="oscuro">Elegante oscuro</button>
+            </div>
+
+            <div class="row">
+              <label>Nombre del negocio<input name="name" placeholder="Ej. Papelería Central" required></label>
+              <label>Tipo de negocio<input name="category" placeholder="Ej. Papelería, minimarket, bazar"></label>
+            </div>
+
+            <label>Frase principal<input name="headline" placeholder="Ej. Todo para tus clases en un solo lugar"></label>
+            <label>Texto destacado / insignia<input name="badgeText" placeholder="Ej. Papelería cerca de la UCE"></label>
+            <label>Descripción<textarea name="description" placeholder="Describe qué ofrece el negocio"></textarea></label>
+
+            <div class="row">
+              <label>Dirección<input name="address" placeholder="Ej. Cerca de la Universidad Central"></label>
+              <label>WhatsApp<input name="phone" placeholder="0990000000"></label>
+            </div>
+
+            <div class="row">
+              <label>Instagram o red social<input name="instagram" placeholder="@nombre_del_negocio"></label>
+              <label>Horario<input name="schedule" placeholder="Lunes a sábado · 08h00 a 19h00"></label>
+            </div>
+
+            <div class="row">
+              <label>Texto del botón principal<input name="buttonText" placeholder="Ej. Ver catálogo"></label>
+              <label>Fuente visual
+                <select name="fontFamily">
+                  <option value="Arial, Helvetica, sans-serif">Moderna simple</option>
+                  <option value="Georgia, 'Times New Roman', serif">Elegante clásica</option>
+                  <option value="'Trebuchet MS', Arial, sans-serif">Comercial amigable</option>
+                  <option value="'Segoe UI', Arial, sans-serif">Tecnológica limpia</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="row">
+              <label>Color principal<input name="color" type="color" value="#0f8b74"></label>
+              <label>Color secundario<input name="secondaryColor" type="color" value="#13b89b"></label>
+            </div>
+
+            <div class="row">
+              <label>Color de fondo<input name="backgroundColor" type="color" value="#f4fbf8"></label>
+              <label>Color de tarjetas<input name="cardColor" type="color" value="#ffffff"></label>
+            </div>
+
+            <div class="row">
+              <label>Color de texto<input name="textColor" type="color" value="#17342d"></label>
+              <label>Bordes
+                <select name="borderRadius">
+                  <option value="16px">Recto moderno</option>
+                  <option value="28px" selected>Redondeado elegante</option>
+                  <option value="38px">Muy redondeado</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="row">
+              <label>Logo por URL opcional<input name="logoUrl" placeholder="Pega una URL de imagen si tienes logo"></label>
+              <label>Imagen principal por URL opcional<input name="bannerUrl" placeholder="URL de imagen para la portada"></label>
+            </div>
+
+            <div class="color-preview">
+              <div class="swatch primary-s">Principal</div>
+              <div class="swatch secondary-s">Secundario</div>
+              <div class="swatch bg-s">Fondo</div>
+              <div class="swatch card-s">Tarjetas</div>
+            </div>
+
+            <button class="btn primary" type="submit">Guardar personalización</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="admin-payment">
+        <div class="form-card">
+          <h3>Plan y pago</h3>
+          <p>Este apartado permite que el cliente reporte su pago mensual a Beyond Local. El estado queda pendiente hasta que el equipo verifique el comprobante.</p>
+
+          <div class="status-card">
+            <h4>Estado de la cuenta</h4>
+            <div class="status-line">
+              <span class="badge pending" id="subscriptionStatus">Pendiente de configuración</span>
+              <span class="badge okb" id="subscriptionPlan">Sin plan seleccionado</span>
+              <span class="badge low" id="subscriptionDue">Sin fecha de vencimiento</span>
+            </div>
+            <p id="subscriptionDetail" style="margin-top:14px">Selecciona un plan y reporta tu pago para solicitar la activación del servicio.</p>
+          </div>
+
+          <div class="payment-grid">
+            <div class="plan-card">
+              <h4>Inicial</h4>
+              <p>Organización básica para negocios pequeños.</p>
+              <strong>$10/mes</strong>
+              <p>Catálogo, productos, ventas, gastos y stock.</p>
+            </div>
+            <div class="plan-card">
+              <h4>Organización</h4>
+              <p>Mayor seguimiento y personalización.</p>
+              <strong>$15/mes</strong>
+              <p>Incluye clientes, pedidos y soporte mensual.</p>
+            </div>
+            <div class="plan-card">
+              <h4>Acompañado</h4>
+              <p>Servicio con acompañamiento más cercano.</p>
+              <strong>$25/mes</strong>
+              <p>Incluye revisión, orientación y soporte prioritario.</p>
+            </div>
+          </div>
+
+          <div class="alert">
+            <strong>Datos de pago de Beyond Local</strong><br>
+            Método sugerido: transferencia bancaria, Deuna, depósito o pago directo.<br>
+            Titular / cuenta / número Deuna: completar con los datos reales del emprendimiento antes de publicar la web.
+          </div>
+
+          <form id="paymentForm" class="form-grid">
+            <div class="row">
+              <label>Plan contratado
+                <select name="plan" id="planSelect" required>
+                  <option value="">Selecciona un plan</option>
+                  <option value="Inicial">Inicial · $10/mes</option>
+                  <option value="Organización">Organización · $15/mes</option>
+                  <option value="Acompañado">Acompañado · $25/mes</option>
+                </select>
+              </label>
+              <label>Valor a reportar<input type="number" name="amount" id="paymentAmount" min="0" step="0.01" required></label>
+            </div>
+
+            <div class="row">
+              <label>Método de pago
+                <select name="method" required>
+                  <option>Transferencia bancaria</option>
+                  <option>Deuna</option>
+                  <option>Depósito</option>
+                  <option>Pago directo</option>
+                </select>
+              </label>
+              <label>Fecha de pago<input type="date" name="date" required></label>
+            </div>
+
+            <label>Número de comprobante o referencia<input name="reference" placeholder="Ej. 00012345 / transferencia / Deuna" required></label>
+            <label>Observación<textarea name="note" placeholder="Escribe cualquier detalle adicional del pago"></textarea></label>
+
+            <button class="btn primary" type="submit">Reportar pago</button>
+          </form>
+
+          <br>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha</th><th>Plan</th><th>Método</th><th>Referencia</th><th>Valor</th><th>Estado</th></tr></thead>
+              <tbody id="paymentsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="admin-products">
+        <div class="form-card">
+          <h3>Agregar producto o servicio</h3>
+          <p>Estos productos aparecerán en el catálogo público y también servirán para controlar stock.</p>
+          <form id="productForm" class="form-grid">
+            <label>Producto<input name="product" placeholder="Ej. Cuaderno universitario" required></label>
+            <div class="row">
+              <label>Categoría<select name="category"><option>Útiles</option><option>Servicios</option><option>Alimentos</option><option>Artículos varios</option><option>Otro</option></select></label>
+              <label>Precio de venta<input type="number" name="price" min="0" step="0.01" required></label>
+            </div>
+            <div class="row">
+              <label>Stock actual<input type="number" name="stock" min="0" required></label>
+              <label>Stock mínimo<input type="number" name="min" min="0" required></label>
+            </div>
+            <label>Descripción pública<input name="description" placeholder="Breve descripción para el catálogo"></label>
+            <button class="btn primary" type="submit">Agregar producto</button>
+          </form>
+          <br>
+          <div class="table-wrap"><table><thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th></tr></thead><tbody id="productsTable"></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="admin-sales">
+        <div class="form-card">
+          <h3>Registrar venta</h3>
+          <p>Al registrar una venta, el stock del producto seleccionado baja automáticamente.</p>
+          <form id="salesForm" class="form-grid">
+            <div class="row">
+              <label>Fecha<input type="date" name="date" required></label>
+              <label>Cliente<input name="client" placeholder="Nombre del cliente"></label>
+            </div>
+            <label>Producto<select name="productId" id="productSelect" required></select></label>
+            <div class="row">
+              <label>Cantidad<input type="number" name="qty" min="1" required></label>
+              <label>Precio unitario<input type="number" name="price" min="0" step="0.01" required></label>
+            </div>
+            <button class="btn primary" type="submit">Agregar venta</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="admin-expenses">
+        <div class="form-card">
+          <h3>Registrar gasto</h3>
+          <form id="expenseForm" class="form-grid">
+            <div class="row">
+              <label>Fecha<input type="date" name="date" required></label>
+              <label>Categoría<select name="category"><option>Arriendo</option><option>Servicios básicos</option><option>Compras</option><option>Marketing</option><option>Otros</option></select></label>
+            </div>
+            <label>Concepto<input name="concept" placeholder="Descripción del gasto" required></label>
+            <label>Valor<input type="number" name="amount" min="0" step="0.01" required></label>
+            <button class="btn primary" type="submit">Agregar gasto</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="admin-clients">
+        <div class="form-card">
+          <h3>Clientes</h3>
+          <form id="clientForm" class="form-grid">
+            <div class="row">
+              <label>Nombre<input name="name" required></label>
+              <label>WhatsApp<input name="phone" placeholder="0990000000"></label>
+            </div>
+            <label>Observación<input name="note" placeholder="Preferencias o comentarios"></label>
+            <button class="btn primary" type="submit">Agregar cliente</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="admin-orders">
+        <div class="form-card">
+          <h3>Pedidos</h3>
+          <form id="orderForm" class="form-grid">
+            <div class="row">
+              <label>Cliente<input name="client" required></label>
+              <label>Estado<select name="status"><option>Pendiente</option><option>En proceso</option><option>Entregado</option></select></label>
+            </div>
+            <label>Pedido<input name="order" placeholder="Producto o servicio solicitado" required></label>
+            <button class="btn primary" type="submit">Agregar pedido</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="admin-panel" id="admin-public-link">
+        <div class="form-card">
+          <h3>Enlace público del negocio</h3>
+          <p>Comparte este enlace para que otras personas vean la web pública y el catálogo del negocio.</p>
+          <div class="row">
+            <input id="publicLink" readonly>
+            <button class="btn secondary" id="copyPublicLink">Copiar enlace</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container panel-view" id="tab-superadmin">
+  <div class="title">
+    <div><span class="pill">Administración Beyond Local</span><h2>Gestión de pagos y activaciones</h2></div>
+    <p>Este panel es para el equipo Beyond Local. Permite revisar pagos reportados, activar cuentas, marcar pagos rechazados o cambiar cuentas a vencidas sin entrar manualmente a Firestore.</p>
+  </div>
+
+  <div id="superAdminLocked" class="empty">Esta pestaña solo está disponible para cuentas administradoras de Beyond Local.</div>
+
+  <div id="superAdminArea" class="hidden">
+    <div class="admin-note">
+      Para usar este panel, tu cuenta debe estar registrada como administradora en Firestore dentro de la colección <strong>admins</strong>.
+    </div>
+
+    <div class="admin-summary">
+      <div class="kpi highlight"><span>Total reportes</span><strong id="adminTotalReports">0</strong><small>Pagos registrados</small></div>
+      <div class="kpi"><span>Pendientes</span><strong id="adminPendingReports">0</strong><small>Por revisar</small></div>
+      <div class="kpi"><span>Verificados</span><strong id="adminVerifiedReports">0</strong><small>Aprobados</small></div>
+      <div class="kpi"><span>Rechazados</span><strong id="adminRejectedReports">0</strong><small>No aprobados</small></div>
+    </div>
+
+    <div class="form-card">
+      <h3>Pagos reportados por clientes</h3>
+      <p>Revisa el comprobante o referencia. Si el pago es correcto, define una fecha de vencimiento y presiona Activar.</p>
+      <br>
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Negocio</th>
+              <th>Plan</th>
+              <th>Pago</th>
+              <th>Referencia</th>
+              <th>Estado</th>
+              <th>Vence</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="adminPaymentsTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="container panel-view" id="tab-financeadmin">
+  <div class="title">
+    <div><span class="pill">Finanzas Beyond Local</span><h2>Ingresos, gastos y utilidad automática</h2></div>
+    <p>Esta pestaña solo pertenece a la cuenta administradora. No registra ventas manuales: los ingresos se generan automáticamente cuando un pago de cliente es activado.</p>
+  </div>
+
+  <div id="financeAdminLocked" class="empty">Esta pestaña solo está disponible para la cuenta administradora de Beyond Local.</div>
+
+  <div id="financeAdminArea" class="hidden">
+    <div class="admin-only-note">
+      Cada vez que validas un pago en <strong>Pagos Beyond Local</strong>, la web crea automáticamente un ingreso para Beyond Local y calcula sus costos variables. La utilidad se calcula sin que tengas que registrar ventas manualmente.
+    </div>
+
+    <div class="form-card">
+      <h3>Filtro mensual</h3>
+      <p>Selecciona el mes que deseas revisar. Los ingresos se toman de los pagos activados en ese período.</p>
+      <br>
+      <div class="row">
+        <label>Mes de análisis<input type="month" id="financeMonth"></label>
+        <label>Detalle automático<input value="Ingresos por pagos validados menos gastos automáticos" readonly></label>
+      </div>
+    </div>
+
+    <br>
+
+    <div class="finance-grid">
+      <div class="kpi highlight"><span>Ingresos confirmados</span><strong id="financeIncome">$0,00</strong><small>Pagos activados</small></div>
+      <div class="kpi"><span>Gastos fijos</span><strong id="financeFixed">$0,00</strong><small>Según documento</small></div>
+      <div class="kpi"><span>Gastos variables</span><strong id="financeVariable">$0,00</strong><small>Por cliente/pago</small></div>
+      <div class="kpi"><span>Utilidad estimada</span><strong id="financeProfit">$0,00</strong><small>Resultado mensual</small></div>
+    </div>
+
+    <div class="form-card">
+      <h3>Base automática de cálculo</h3>
+      <p>Estos valores se usan para convertir pagos aprobados en ingresos y estimar gastos de Beyond Local de forma automática.</p>
+      <div class="finance-config">
+        <div class="mini-config"><small>Costo fijo anual</small><strong>$43.000</strong></div>
+        <div class="mini-config"><small>Costo fijo mensual</small><strong>$3.583,33</strong></div>
+        <div class="mini-config"><small>Comisión por pago</small><strong>3%</strong></div>
+        <div class="mini-config"><small>Soporte + herramientas</small><strong>$1,35 por cliente</strong></div>
+      </div>
+      <div class="alert">
+        El gasto variable automático se calcula así: comisión del 3% del pago + $1,00 de soporte + $0,35 de herramientas digitales por cliente.
+      </div>
+    </div>
+
+    <br>
+
+    <div class="form-card">
+      <h3>Ingresos registrados automáticamente</h3>
+      <p>Esta tabla se llena cuando se activa un pago desde la pestaña de pagos.</p>
+      <br>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Negocio</th>
+              <th>Plan</th>
+              <th>Ingreso</th>
+              <th>Gasto variable</th>
+              <th>Utilidad antes de fijo</th>
+            </tr>
+          </thead>
+          <tbody id="financeIncomeTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer><span id="footerBusiness">Tu negocio digital</span> · Web organizada con Beyond Local.</footer>
+
+
+<script>
+function fallbackTabNavigation(tab){
+  document.querySelectorAll(".panel-view").forEach(p => p.classList.remove("active"));
+  const view = document.getElementById("tab-" + tab);
+  if(view) view.classList.add("active");
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+}
+document.addEventListener("click", function(e){
+  const btn = e.target.closest("[data-tab]");
+  if(!btn) return;
+  if(window.firebaseAppReady) return;
+  fallbackTabNavigation(btn.dataset.tab);
+});
+</script>
+
+<script type="module">
+window.firebaseAppReady = false;
+const firebaseConfig = {
+  apiKey: "AIzaSyBn0REgsvnQHP8nsyrE7VqNG9Von6KcnWw",
+  authDomain: "beyond-local-bcf66.firebaseapp.com",
+  projectId: "beyond-local-bcf66",
+  storageBucket: "beyond-local-bcf66.firebasestorage.app",
+  messagingSenderId: "91936292237",
+  appId: "1:91936292237:web:40a49dbd8ce78bcc1f91c4",
+  measurementId: "G-6149HHQ4QV"
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { 
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import {
+  getFirestore, doc, setDoc, getDoc, collection, addDoc, onSnapshot,
+  serverTimestamp, runTransaction, updateDoc
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const ADMIN_EMAILS = ["bj712838@gmail.com"];
+
+const BEYOND_FINANCE = {
+  fixedAnnual: 43000,
+  fixedMonthly: 43000 / 12,
+  commissionRate: 0.03,
+  supportPerClient: 1.00,
+  toolsPerClient: 0.35
+};
+
+const configured = !Object.values(firebaseConfig).some(v => String(v).includes("PEGA_AQUI"));
+if(!configured) document.getElementById("setupNotice").classList.remove("hidden");
+
+const app = configured ? initializeApp(firebaseConfig) : null;
+const auth = configured ? getAuth(app) : null;
+const db = configured ? getFirestore(app) : null;
+
+const today = new Date().toISOString().slice(0,10);
+const initialBusiness = {
+  name:'Tu negocio digital',
+  category:'Negocio local',
+  headline:'Una web propia para mostrar y administrar tu negocio.',
+  description:'Esta página funciona como presencia digital y herramienta interna para controlar productos, ventas, gastos, clientes y pedidos.',
+  address:'Cerca de la Universidad Central',
+  phone:'',
+  color:'#0f8b74',
+  secondaryColor:'#13b89b',
+  backgroundColor:'#f4fbf8',
+  cardColor:'#ffffff',
+  textColor:'#17342d',
+  fontFamily:'Arial, Helvetica, sans-serif',
+  borderRadius:'28px',
+  logoUrl:'',
+  bannerUrl:'',
+  badgeText:'Negocio local digitalizado',
+  buttonText:'Ver productos',
+  instagram:'',
+  schedule:'',
+  slug:''
+};
+let currentUser = null;
+let businessReady = false;
+let isSuperAdmin = false;
+let adminPaymentReports = [];
+let adminIncomeRecords = [];
+let business = {...initialBusiness};
+let products = [], sales = [], expenses = [], clients = [], orders = [], payments = [];
+let subscription = {plan:'', price:0, status:'Sin pago reportado', dueDate:'', detail:'Selecciona un plan y reporta tu pago para solicitar la activación del servicio.'};
+let unsubscribers = [];
+
+const $ = s => document.querySelector(s);
+const money = n => new Intl.NumberFormat('es-EC',{style:'currency',currency:'USD'}).format(Number(n||0));
+const slugify = text => String(text || 'negocio').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"").slice(0,50) || "negocio";
+
+function showTab(tab){
+  const isPublicBusiness = new URLSearchParams(location.search).get("negocio");
+  if((tab === "admin" || tab === "superadmin" || tab === "financeadmin") && !currentUser && !isPublicBusiness) tab = "account";
+  if((tab === "superadmin" || tab === "financeadmin") && !isSuperAdmin) tab = "account";
+
+  // Si el dueño inició sesión pero todavía no configuró su negocio,
+  // no puede usar la web ni el panel hasta completar la configuración inicial.
+  if(currentUser && !businessReady && !isPublicBusiness && tab !== "admin" && tab !== "account"){
+    tab = "admin";
+    showAdminTab("config");
+  }
+
+  document.querySelectorAll(".panel-view").forEach(p => p.classList.remove("active"));
+  const view = document.getElementById("tab-" + tab);
+  if(view) view.classList.add("active");
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+}
+function showAdminTab(tab){
+  if(currentUser && !businessReady && tab !== "config"){
+    tab = "config";
+  }
+  document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
+  document.getElementById("admin-" + tab)?.classList.add("active");
+  document.querySelectorAll("[data-admin-tab]").forEach(b => b.classList.toggle("active", b.dataset.adminTab === tab));
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+document.querySelectorAll("[data-admin-tab]").forEach(b => b.addEventListener("click", () => showAdminTab(b.dataset.adminTab)));
+
+
+function fillBusinessForm(){
+  const form = document.getElementById("businessForm");
+  if(!form) return;
+  const fields = ["name","category","headline","badgeText","description","address","phone","instagram","schedule","buttonText","fontFamily","color","secondaryColor","backgroundColor","cardColor","textColor","borderRadius","logoUrl","bannerUrl"];
+  fields.forEach(name => {
+    if(form.elements[name] && business[name] !== undefined && business[name] !== null){
+      form.elements[name].value = business[name];
+    }
+  });
+}
+
+function setDates(){ document.querySelectorAll('input[type="date"]').forEach(i => { if(!i.value) i.value = today; }); }
+function clearListeners(){ unsubscribers.forEach(u => u && u()); unsubscribers = []; }
+function setAuthMessage(text, type="ok"){ $("#authMessage").innerHTML = text ? `<div class="alert ${type}">${text}</div>` : ""; }
+function publicLink(){ const slug = business.slug || slugify(business.name); return `${location.origin}${location.pathname}?negocio=${slug}`; }
+function setPanelState(logged){
+  $("#adminArea").classList.toggle("hidden", !logged);
+  $("#panelLocked").classList.toggle("hidden", logged);
+  $("#logoutBtn").classList.toggle("hidden", !logged);
+  $("#adminTab").classList.toggle("hidden", !logged || isSuperAdmin);
+  $("#superAdminTab").classList.toggle("hidden", !isSuperAdmin);
+  $("#financeAdminTab").classList.toggle("hidden", !isSuperAdmin);
+  $("#accountTab").classList.toggle("hidden", logged);
+  $("#userEmail").textContent = logged ? currentUser.email : "";
+
+  const mustSetup = logged && !businessReady;
+  $("#setupRequiredBox")?.classList.toggle("hidden", !mustSetup);
+  $("#mainLockedNote")?.classList.toggle("hidden", !mustSetup);
+  $("#customizationTitle").textContent = mustSetup ? "Configuración inicial del negocio" : "Editar personalización de la web";
+  $("#customizationText").textContent = mustSetup
+    ? "Completa estos datos una sola vez para activar la web del cliente. Luego podrás editarlos cuando sea necesario."
+    : "Puedes actualizar colores, textos, logo, imagen principal, horario y datos de contacto cuando el negocio lo requiera.";
+
+  document.querySelectorAll("[data-admin-tab]").forEach(btn => {
+    const locked = mustSetup && btn.dataset.adminTab !== "config";
+    btn.classList.toggle("locked", locked);
+    btn.disabled = locked;
+  });
+}
+function hexToRgb(hex){
+  const clean = String(hex || "#0f8b74").replace("#","");
+  const n = parseInt(clean.length === 3 ? clean.split("").map(c=>c+c).join("") : clean, 16);
+  return {r:(n>>16)&255, g:(n>>8)&255, b:n&255};
+}
+function rgba(hex, alpha){
+  const c = hexToRgb(hex);
+  return `rgba(${c.r},${c.g},${c.b},${alpha})`;
+}
+function applyBusiness(){
+  const primary = business.color || '#0f8b74';
+  const secondary = business.secondaryColor || '#13b89b';
+  const bg = business.backgroundColor || '#f4fbf8';
+  const card = business.cardColor || '#ffffff';
+  const text = business.textColor || '#17342d';
+
+  document.documentElement.style.setProperty('--primary', primary);
+  document.documentElement.style.setProperty('--primary2', secondary);
+  document.documentElement.style.setProperty('--bg', bg);
+  document.documentElement.style.setProperty('--card', card);
+  document.documentElement.style.setProperty('--text', text);
+  document.documentElement.style.setProperty('--soft', rgba(primary,.13));
+  document.documentElement.style.setProperty('--soft2', rgba(primary,.06));
+  document.documentElement.style.setProperty('--line', rgba(primary,.20));
+  document.documentElement.style.setProperty('--radius', business.borderRadius || '28px');
+  document.documentElement.style.setProperty('--fontFamily', business.fontFamily || 'Arial, Helvetica, sans-serif');
+  document.documentElement.style.setProperty('--heroStart', rgba(primary,.96));
+  document.documentElement.style.setProperty('--heroEnd', rgba(text,.96));
+  document.documentElement.style.setProperty('--heroImage', business.bannerUrl ? `linear-gradient(135deg,${rgba(primary,.88)},${rgba(text,.82)}), url("${business.bannerUrl}")` : 'none');
+
+  $("#navBusiness").textContent = business.name || 'Tu negocio digital';
+  $("#footerBusiness").textContent = business.name || 'Tu negocio digital';
+  $("#navTagline").textContent = (business.category || 'Negocio local') + ' · Organizado con Beyond Local';
+  $("#heroCategory").textContent = business.badgeText || business.category || 'Negocio local digitalizado';
+  $("#heroTitle").textContent = business.headline || 'Una web propia para mostrar y administrar tu negocio.';
+  $("#heroDescription").textContent = business.description || 'Esta página funciona como presencia digital y herramienta interna del negocio.';
+  $("#aboutTitle").textContent = 'Sobre ' + (business.name || 'el negocio');
+
+  const extras = [];
+  if(business.schedule) extras.push('Horario: ' + business.schedule);
+  if(business.instagram) extras.push('Red social: ' + business.instagram);
+  $("#aboutText").textContent = (business.description || 'Configura la descripción del negocio.') + (extras.length ? ' · ' + extras.join(' · ') : '');
+
+  $("#catalogTitle").textContent = 'Catálogo de ' + (business.name || 'productos');
+  $("#contactTitle").textContent = 'Contacta con ' + (business.name || 'el negocio');
+  $("#contactInfo").textContent = 'Dirección: ' + (business.address || 'No registrada') + (business.phone ? ' · WhatsApp: ' + business.phone : '') + (business.schedule ? ' · Horario: ' + business.schedule : '');
+  document.querySelectorAll('[data-tab="catalog"]').forEach(btn => {
+    if(btn.classList.contains('light')) btn.textContent = business.buttonText || 'Ver productos';
+  });
+
+  const logo = $("#brandLogo");
+  if(business.logoUrl) logo.innerHTML = '<img src="'+business.logoUrl+'" alt="Logo">';
+  else logo.textContent = (business.name || 'BL').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+
+  if($("#publicLink")) $("#publicLink").value = publicLink();
+}
+function totals(){
+  const totalSales = sales.reduce((a,b)=>a + Number(b.qty) * Number(b.price),0);
+  const totalExpenses = expenses.reduce((a,b)=>a + Number(b.amount),0);
+  return {sales: totalSales, expenses: totalExpenses, profit: totalSales-totalExpenses};
+}
+
+
+function nextMonthDate(){
+  const d = new Date();
+  d.setMonth(d.getMonth() + 1);
+  return d.toISOString().slice(0,10);
+}
+
+function currentMonthKey(){
+  return new Date().toISOString().slice(0,7);
+}
+
+function paymentVariableCost(amount){
+  return (Number(amount || 0) * BEYOND_FINANCE.commissionRate) + BEYOND_FINANCE.supportPerClient + BEYOND_FINANCE.toolsPerClient;
+}
+
+function renderFinanceAdmin(){
+  const area = $("#financeAdminArea");
+  const locked = $("#financeAdminLocked");
+  if(area && locked){
+    area.classList.toggle("hidden", !isSuperAdmin);
+    locked.classList.toggle("hidden", isSuperAdmin);
+  }
+
+  const monthInput = $("#financeMonth");
+  if(monthInput && !monthInput.value) monthInput.value = currentMonthKey();
+  const selectedMonth = monthInput ? monthInput.value : currentMonthKey();
+
+  const rows = adminIncomeRecords.filter(r => String(r.confirmedDate || r.date || "").slice(0,7) === selectedMonth);
+  const income = rows.reduce((a,b) => a + Number(b.income || b.amount || 0), 0);
+  const variable = rows.reduce((a,b) => a + Number(b.variableCost || 0), 0);
+  const fixed = rows.length ? BEYOND_FINANCE.fixedMonthly : 0;
+  const profit = income - variable - fixed;
+
+  if($("#financeIncome")) $("#financeIncome").textContent = money(income);
+  if($("#financeVariable")) $("#financeVariable").textContent = money(variable);
+  if($("#financeFixed")) $("#financeFixed").textContent = money(fixed);
+  if($("#financeProfit")) $("#financeProfit").textContent = money(profit);
+
+  if(!$("#financeIncomeTable")) return;
+  $("#financeIncomeTable").innerHTML = rows.length
+    ? rows.map(r => {
+        const ingreso = Number(r.income || r.amount || 0);
+        const variableCost = Number(r.variableCost || 0);
+        return `<tr>
+          <td>${r.confirmedDate || r.date || '-'}</td>
+          <td>${r.userEmail || '-'}</td>
+          <td>${r.businessName || '-'}</td>
+          <td>${r.plan || '-'}</td>
+          <td>${money(ingreso)}</td>
+          <td>${money(variableCost)}</td>
+          <td>${money(ingreso - variableCost)}</td>
+        </tr>`;
+      }).join("")
+    : '<tr><td colspan="7"><div class="empty">No hay ingresos confirmados en este mes.</div></td></tr>';
+}
+
+function renderAdminPayments(){
+  const area = $("#superAdminArea");
+  const locked = $("#superAdminLocked");
+  if(area && locked){
+    area.classList.toggle("hidden", !isSuperAdmin);
+    locked.classList.toggle("hidden", isSuperAdmin);
+  }
+
+  const total = adminPaymentReports.length;
+  const pending = adminPaymentReports.filter(p => String(p.status || "").toLowerCase().includes("pendiente")).length;
+  const verified = adminPaymentReports.filter(p => String(p.status || "").toLowerCase().includes("verificado")).length;
+  const rejected = adminPaymentReports.filter(p => String(p.status || "").toLowerCase().includes("rechazado")).length;
+
+  if($("#adminTotalReports")) $("#adminTotalReports").textContent = total;
+  if($("#adminPendingReports")) $("#adminPendingReports").textContent = pending;
+  if($("#adminVerifiedReports")) $("#adminVerifiedReports").textContent = verified;
+  if($("#adminRejectedReports")) $("#adminRejectedReports").textContent = rejected;
+
+  renderFinanceAdmin();
+  if(!$("#adminPaymentsTable")) return;
+  if(!adminPaymentReports.length){
+    $("#adminPaymentsTable").innerHTML = '<tr><td colspan="8"><div class="empty">Aún no hay pagos reportados por clientes.</div></td></tr>';
+    return;
+  }
+
+  $("#adminPaymentsTable").innerHTML = adminPaymentReports.map(p => {
+    const defaultDue = p.dueDate && p.dueDate !== "Pendiente de activación" ? p.dueDate : nextMonthDate();
+    const statusClass = String(p.status || "").toLowerCase().includes("verificado") ? "okb"
+      : String(p.status || "").toLowerCase().includes("rechazado") ? "low"
+      : "pending";
+    return `<tr>
+      <td>${p.userEmail || '-'}</td>
+      <td>${p.businessName || '-'}</td>
+      <td>${p.plan || '-'}</td>
+      <td>${money(p.amount)}<br><small>${p.method || '-'}</small></td>
+      <td>${p.reference || '-'}<br><small>${p.date || '-'}</small></td>
+      <td><span class="badge ${statusClass}">${p.status || 'Pendiente'}</span></td>
+      <td><input type="date" id="due-${p.id}" value="${defaultDue}"></td>
+      <td>
+        <div class="admin-actions">
+          <button class="btn primary" data-admin-action="activate" data-id="${p.id}">Activar</button>
+          <button class="btn secondary" data-admin-action="reject" data-id="${p.id}">Rechazar</button>
+          <button class="btn dangerBtn" data-admin-action="expire" data-id="${p.id}">Vencido</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function loadAdminData(){
+  if(!isSuperAdmin || !db) return;
+  unsubscribers.push(onSnapshot(collection(db, "paymentReports"), snap => {
+    adminPaymentReports = snap.docs
+      .map(d => ({id:d.id, ...d.data()}))
+      .sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
+    renderAdminPayments();
+  }));
+
+  unsubscribers.push(onSnapshot(collection(db, "adminIncome"), snap => {
+    adminIncomeRecords = snap.docs
+      .map(d => ({id:d.id, ...d.data()}))
+      .sort((a,b) => String(b.confirmedDate || '').localeCompare(String(a.confirmedDate || '')));
+    renderFinanceAdmin();
+  }));
+}
+
+async function updatePaymentStatus(reportId, action){
+  if(!isSuperAdmin) return alert("No tienes permisos de administrador.");
+  const report = adminPaymentReports.find(p => p.id === reportId);
+  if(!report) return alert("No se encontró el reporte de pago.");
+
+  const ownerId = report.ownerId;
+  const paymentId = report.paymentId;
+  const dueInput = document.getElementById("due-" + reportId);
+  const dueDate = dueInput ? dueInput.value : nextMonthDate();
+
+  if(action === "activate"){
+    await setDoc(doc(db, "users", ownerId, "private", "subscription"), {
+      plan: report.plan,
+      price: planPrices[report.plan] || Number(report.amount || 0),
+      status: "Activo",
+      dueDate,
+      detail: "Cuenta activa hasta la fecha indicada.",
+      lastPaymentAmount: Number(report.amount || 0),
+      lastPaymentReference: report.reference || "",
+      updatedAt: serverTimestamp()
+    }, {merge:true});
+
+    await updateDoc(doc(db, "paymentReports", reportId), {
+      status: "Verificado",
+      dueDate,
+      reviewedBy: currentUser.email,
+      reviewedAt: serverTimestamp()
+    });
+
+    if(paymentId){
+      await updateDoc(doc(db, "users", ownerId, "payments", paymentId), {
+        status: "Verificado",
+        dueDate,
+        reviewedAt: serverTimestamp()
+      });
+    }
+
+    const ingreso = Number(report.amount || 0);
+    const variableCost = paymentVariableCost(ingreso);
+    const confirmedDate = new Date().toISOString().slice(0,10);
+
+    await setDoc(doc(db, "adminIncome", reportId), {
+      reportId,
+      ownerId,
+      paymentId: paymentId || "",
+      userEmail: report.userEmail || "",
+      businessName: report.businessName || "",
+      plan: report.plan || "",
+      method: report.method || "",
+      reference: report.reference || "",
+      income: ingreso,
+      amount: ingreso,
+      variableCost,
+      commissionCost: ingreso * BEYOND_FINANCE.commissionRate,
+      supportCost: BEYOND_FINANCE.supportPerClient,
+      toolsCost: BEYOND_FINANCE.toolsPerClient,
+      fixedMonthlyReference: BEYOND_FINANCE.fixedMonthly,
+      confirmedDate,
+      dueDate,
+      status: "Ingreso confirmado",
+      createdAt: serverTimestamp(),
+      reviewedBy: currentUser.email
+    }, {merge:true});
+
+    alert("Cuenta activada correctamente. El pago también se registró como ingreso de Beyond Local.");
+  }
+
+  if(action === "reject"){
+    await setDoc(doc(db, "users", ownerId, "private", "subscription"), {
+      plan: report.plan,
+      price: planPrices[report.plan] || Number(report.amount || 0),
+      status: "Rechazado",
+      dueDate: "",
+      detail: "El pago reportado no pudo ser verificado. Comunícate con Beyond Local.",
+      updatedAt: serverTimestamp()
+    }, {merge:true});
+
+    await updateDoc(doc(db, "paymentReports", reportId), {
+      status: "Rechazado",
+      reviewedBy: currentUser.email,
+      reviewedAt: serverTimestamp()
+    });
+
+    if(paymentId){
+      await updateDoc(doc(db, "users", ownerId, "payments", paymentId), {
+        status: "Rechazado",
+        reviewedAt: serverTimestamp()
+      });
+    }
+
+    alert("Pago rechazado.");
+  }
+
+  if(action === "expire"){
+    await setDoc(doc(db, "users", ownerId, "private", "subscription"), {
+      status: "Vencido",
+      dueDate,
+      detail: "La cuenta se encuentra vencida. Para reactivarla, reporta un nuevo pago.",
+      updatedAt: serverTimestamp()
+    }, {merge:true});
+
+    await updateDoc(doc(db, "paymentReports", reportId), {
+      status: "Vencido",
+      dueDate,
+      reviewedBy: currentUser.email,
+      reviewedAt: serverTimestamp()
+    });
+
+    alert("Cuenta marcada como vencida.");
+  }
+}
+
+document.addEventListener("change", e => {
+  if(e.target && e.target.id === "financeMonth"){
+    renderFinanceAdmin();
+  }
+});
+
+document.addEventListener("click", async e => {
+  const btn = e.target.closest("[data-admin-action]");
+  if(!btn) return;
+  await updatePaymentStatus(btn.dataset.id, btn.dataset.adminAction);
+});
+
+const planPrices = {"Inicial":10, "Organización":15, "Acompañado":25};
+
+function renderPayment(){
+  const status = subscription.status || "Sin pago reportado";
+  const plan = subscription.plan || "Sin plan seleccionado";
+  const due = subscription.dueDate || "Sin fecha de vencimiento";
+  const detail = subscription.detail || "Selecciona un plan y reporta tu pago para solicitar la activación del servicio.";
+
+  $("#subscriptionStatus").textContent = status;
+  $("#subscriptionPlan").textContent = plan;
+  $("#subscriptionDue").textContent = due;
+  $("#subscriptionDetail").textContent = detail;
+
+  if(status.toLowerCase().includes("activo")){
+    $("#subscriptionStatus").className = "badge okb";
+  }else if(status.toLowerCase().includes("vencido") || status.toLowerCase().includes("rechazado")){
+    $("#subscriptionStatus").className = "badge low";
+  }else{
+    $("#subscriptionStatus").className = "badge pending";
+  }
+
+  $("#paymentsTable").innerHTML = payments.length
+    ? payments.map(p => `<tr>
+        <td>${p.date || '-'}</td>
+        <td>${p.plan || '-'}</td>
+        <td>${p.method || '-'}</td>
+        <td>${p.reference || '-'}</td>
+        <td>${money(p.amount)}</td>
+        <td><span class="badge pending">${p.status || 'Pendiente de verificación'}</span></td>
+      </tr>`).join("")
+    : '<tr><td colspan="6"><div class="empty">Aún no hay pagos reportados.</div></td></tr>';
+}
+
+function renderCatalog(){
+  const grid = $("#catalogGrid");
+  if(!products.length){
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Todavía no hay productos publicados.</div>';
+    return;
+  }
+  grid.innerHTML = products.map(p => {
+    const low = Number(p.stock) <= Number(p.min);
+    return `<article class="product-card">
+      <div class="product-img">${String(p.product || 'P').slice(0,1).toUpperCase()}</div>
+      <div class="product-body">
+        <h3>${p.product}</h3>
+        <p>${p.description || 'Producto disponible en ' + (business.name || 'el negocio') + '.'}</p>
+        <div class="product-meta">
+          <span class="price">${money(p.price)}</span>
+          <span class="badge ${low?'low':'okb'}">${low?'Consultar stock':'Disponible'}</span>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+function renderSelect(){
+  const s = $("#productSelect");
+  if(!products.length){
+    s.innerHTML = '<option value="">Primero agrega productos</option>';
+    s.disabled = true;
+    return;
+  }
+  s.disabled = false;
+  s.innerHTML = '<option value="">Selecciona un producto</option>' + products.map(p => 
+    `<option value="${p.id}">${p.product} · Stock: ${p.stock} · ${money(p.price)}</option>`
+  ).join("");
+}
+function render(){
+  applyBusiness();
+  fillBusinessForm();
+  if(currentUser) setPanelState(true);
+  const t = totals();
+  $("#heroSales").textContent = money(t.sales);
+  $("#heroProfit").textContent = money(t.profit);
+  $("#salesTotal").textContent = money(t.sales);
+  $("#expenseTotal").textContent = money(t.expenses);
+  $("#profitTotal").textContent = money(t.profit);
+
+  const low = products.filter(p => Number(p.stock) <= Number(p.min));
+  $("#alertsBox").innerHTML = !products.length
+    ? '<div class="alert">Agrega productos para comenzar a controlar inventario.</div>'
+    : low.length
+      ? low.map(p => `<div class="alert danger"><strong>${p.product}</strong><br>Stock actual: ${p.stock}. Stock mínimo: ${p.min}. Requiere reposición.</div>`).join("")
+      : '<div class="alert ok">Inventario estable. No hay productos por debajo del mínimo.</div>';
+
+  $("#productsTable").innerHTML = products.length
+    ? products.map(p => {
+        const low = Number(p.stock) <= Number(p.min);
+        return `<tr><td>${p.product}</td><td>${p.category}</td><td>${money(p.price)}</td><td>${p.stock}</td><td><span class="badge ${low?'low':'okb'}">${low?'Reponer':'Suficiente'}</span></td></tr>`;
+      }).join("")
+    : '<tr><td colspan="5"><div class="empty">No hay productos registrados todavía.</div></td></tr>';
+
+  const rows = [];
+  sales.forEach(v => rows.push(`<tr><td>Venta</td><td>${v.product} · ${v.client || '-'}</td><td>${v.category}</td><td>${money(Number(v.qty)*Number(v.price))}</td></tr>`));
+  expenses.forEach(g => rows.push(`<tr><td>Gasto</td><td>${g.concept}</td><td>${g.category}</td><td>${money(g.amount)}</td></tr>`));
+  clients.forEach(c => rows.push(`<tr><td>Cliente</td><td>${c.name}</td><td>${c.phone || '-'}</td><td>-</td></tr>`));
+  orders.forEach(o => rows.push(`<tr><td>Pedido</td><td>${o.order} · ${o.client}</td><td><span class="badge pending">${o.status}</span></td><td>-</td></tr>`));
+  $("#recordsTable").innerHTML = rows.length ? rows.join("") : '<tr><td colspan="4"><div class="empty">No hay registros todavía.</div></td></tr>';
+
+  renderCatalog();
+  renderSelect();
+  renderPayment();
+}
+async function loadPublicBusiness(slug){
+  if(!configured) return;
+  try{
+    const publicDoc = await getDoc(doc(db, "publicBusinesses", slug));
+    if(!publicDoc.exists()){ render(); return; }
+    business = {...initialBusiness, ...publicDoc.data()};
+    onSnapshot(collection(db, "publicBusinesses", slug, "products"), snap => {
+      products = snap.docs.map(d => ({id:d.id, ...d.data()}));
+      render();
+    });
+    render();
+  }catch(e){ console.error(e); }
+}
+function loadPrivateData(){
+  clearListeners();
+  const uid = currentUser.uid;
+  unsubscribers.push(onSnapshot(doc(db, "users", uid, "private", "business"), snap => {
+    businessReady = snap.exists() && !!snap.data().name;
+    business = businessReady ? {...initialBusiness, ...snap.data()} : {...initialBusiness};
+    render();
+
+    if(!businessReady){
+      showTab("admin");
+      showAdminTab("config");
+    }
+  }));
+  unsubscribers.push(onSnapshot(collection(db, "users", uid, "products"), snap => { products = snap.docs.map(d => ({id:d.id, ...d.data()})); render(); }));
+  unsubscribers.push(onSnapshot(collection(db, "users", uid, "sales"), snap => { sales = snap.docs.map(d => ({id:d.id, ...d.data()})); render(); }));
+  unsubscribers.push(onSnapshot(collection(db, "users", uid, "expenses"), snap => { expenses = snap.docs.map(d => ({id:d.id, ...d.data()})); render(); }));
+  unsubscribers.push(onSnapshot(collection(db, "users", uid, "clients"), snap => { clients = snap.docs.map(d => ({id:d.id, ...d.data()})); render(); }));
+  unsubscribers.push(onSnapshot(collection(db, "users", uid, "orders"), snap => { orders = snap.docs.map(d => ({id:d.id, ...d.data()})); render(); }));
+  unsubscribers.push(onSnapshot(collection(db, "users", uid, "payments"), snap => {
+    payments = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
+    render();
+  }));
+  unsubscribers.push(onSnapshot(doc(db, "users", uid, "private", "subscription"), snap => {
+    subscription = snap.exists()
+      ? {plan:'', price:0, status:'Sin pago reportado', dueDate:'', detail:'Selecciona un plan y reporta tu pago para solicitar la activación del servicio.', ...snap.data()}
+      : {plan:'', price:0, status:'Sin pago reportado', dueDate:'', detail:'Selecciona un plan y reporta tu pago para solicitar la activación del servicio.'};
+    render();
+  }));
+}
+$("#registerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!configured){ setAuthMessage("Primero debes configurar Firebase.", "danger"); return; }
+  const f = new FormData(e.target);
+  try{ await createUserWithEmailAndPassword(auth, f.get("email"), f.get("password")); setAuthMessage("Cuenta creada correctamente. Ahora completa la configuración inicial del negocio."); e.target.reset(); showTab("admin"); showAdminTab("config"); }
+  catch(err){ setAuthMessage(err.message, "danger"); }
+});
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!configured){ setAuthMessage("Primero debes configurar Firebase.", "danger"); return; }
+  const f = new FormData(e.target);
+  try{ await signInWithEmailAndPassword(auth, f.get("email"), f.get("password")); setAuthMessage("Sesión iniciada."); e.target.reset(); showTab("admin"); showAdminTab("config"); }
+  catch(err){ setAuthMessage(err.message, "danger"); }
+});
+$("#logoutBtn").addEventListener("click", async () => { if(auth) await signOut(auth); businessReady = false; showTab("home"); });
+$("#businessForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!currentUser) return alert("Inicia sesión primero.");
+  const f = new FormData(e.target);
+  const slug = slugify(f.get("name")) + "-" + currentUser.uid.slice(0,5);
+  const profile = {
+    name:f.get("name"),
+    category:f.get("category"),
+    headline:f.get("headline"),
+    badgeText:f.get("badgeText"),
+    description:f.get("description"),
+    address:f.get("address"),
+    phone:f.get("phone"),
+    instagram:f.get("instagram"),
+    schedule:f.get("schedule"),
+    buttonText:f.get("buttonText"),
+    fontFamily:f.get("fontFamily"),
+    color:f.get("color"),
+    secondaryColor:f.get("secondaryColor"),
+    backgroundColor:f.get("backgroundColor"),
+    cardColor:f.get("cardColor"),
+    textColor:f.get("textColor"),
+    borderRadius:f.get("borderRadius"),
+    logoUrl:f.get("logoUrl"),
+    bannerUrl:f.get("bannerUrl"),
+    slug,
+    ownerId:currentUser.uid,
+    updatedAt:serverTimestamp()
+  };
+  await setDoc(doc(db, "users", currentUser.uid, "private", "business"), profile, {merge:true});
+  await setDoc(doc(db, "publicBusinesses", slug), profile, {merge:true});
+  businessReady = true;
+  business = {...initialBusiness, ...profile};
+  render();
+  showTab("admin");
+  showAdminTab("dashboard");
+  alert("Configuración guardada. Ahora puedes usar el panel del negocio.");
+});
+$("#productForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!currentUser) return alert("Inicia sesión primero.");
+  const f = new FormData(e.target);
+  const item = {product:f.get("product"),category:f.get("category"),price:Number(f.get("price")),stock:Number(f.get("stock")),min:Number(f.get("min")),description:f.get("description"),updatedAt:serverTimestamp()};
+  const added = await addDoc(collection(db, "users", currentUser.uid, "products"), item);
+  if(business.slug) await setDoc(doc(db, "publicBusinesses", business.slug, "products", added.id), item, {merge:true});
+  e.target.reset();
+});
+$("#productSelect").addEventListener("change", e => {
+  const p = products.find(x => x.id === e.target.value);
+  if(p) document.querySelector('#salesForm [name="price"]').value = p.price;
+});
+$("#salesForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!currentUser) return alert("Inicia sesión primero.");
+  const f = new FormData(e.target);
+  const id = f.get("productId"), qty = Number(f.get("qty")), p = products.find(x => x.id === id);
+  if(!p) return alert("Selecciona un producto registrado.");
+  const productRef = doc(db, "users", currentUser.uid, "products", id);
+  try{
+    await runTransaction(db, async transaction => {
+      const productSnap = await transaction.get(productRef);
+      if(!productSnap.exists()) throw new Error("El producto ya no existe.");
+      const productData = productSnap.data();
+      const currentStock = Number(productData.stock || 0);
+      if(qty > currentStock) throw new Error(`No hay stock suficiente. Stock actual: ${currentStock}.`);
+      transaction.update(productRef, {stock: currentStock - qty, updatedAt: serverTimestamp()});
+    });
+    if(business.slug) await setDoc(doc(db, "publicBusinesses", business.slug, "products", id), {...p, stock:Number(p.stock)-qty, updatedAt:serverTimestamp()}, {merge:true});
+    await addDoc(collection(db, "users", currentUser.uid, "sales"), {date:f.get("date"),client:f.get("client"),productId:id,product:p.product,category:p.category,qty,price:Number(f.get("price")),createdAt:serverTimestamp()});
+    e.target.reset(); setDates();
+  }catch(err){ alert(err.message); }
+});
+$("#expenseForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!currentUser) return alert("Inicia sesión primero.");
+  const f = new FormData(e.target);
+  await addDoc(collection(db, "users", currentUser.uid, "expenses"), {date:f.get("date"),concept:f.get("concept"),category:f.get("category"),amount:Number(f.get("amount")),createdAt:serverTimestamp()});
+  e.target.reset(); setDates();
+});
+$("#clientForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!currentUser) return alert("Inicia sesión primero.");
+  const f = new FormData(e.target);
+  await addDoc(collection(db, "users", currentUser.uid, "clients"), {name:f.get("name"),phone:f.get("phone"),note:f.get("note"),createdAt:serverTimestamp()});
+  e.target.reset();
+});
+$("#orderForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!currentUser) return alert("Inicia sesión primero.");
+  const f = new FormData(e.target);
+  await addDoc(collection(db, "users", currentUser.uid, "orders"), {client:f.get("client"),order:f.get("order"),status:f.get("status"),createdAt:serverTimestamp()});
+  e.target.reset();
+});
+
+$("#planSelect").addEventListener("change", e => {
+  $("#paymentAmount").value = planPrices[e.target.value] || "";
+});
+
+$("#paymentForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!currentUser) return alert("Inicia sesión primero.");
+  if(!businessReady) return alert("Primero completa la configuración inicial del negocio.");
+  const f = new FormData(e.target);
+  const plan = f.get("plan");
+  const amount = Number(f.get("amount"));
+  const paymentData = {
+    plan,
+    amount,
+    method:f.get("method"),
+    date:f.get("date"),
+    reference:f.get("reference"),
+    note:f.get("note"),
+    status:"Pendiente de verificación",
+    businessName: business.name || "",
+    userEmail: currentUser.email,
+    createdAt:serverTimestamp()
+  };
+
+  const paymentRef = await addDoc(collection(db, "users", currentUser.uid, "payments"), paymentData);
+
+  await addDoc(collection(db, "paymentReports"), {
+    ...paymentData,
+    ownerId: currentUser.uid,
+    paymentId: paymentRef.id
+  });
+
+  await setDoc(doc(db, "users", currentUser.uid, "private", "subscription"), {
+    plan,
+    price: planPrices[plan] || amount,
+    status:"Pendiente de verificación",
+    dueDate:"Pendiente de activación",
+    detail:"Tu pago fue reportado. Beyond Local debe verificar el comprobante para activar o renovar la cuenta.",
+    lastPaymentAmount: amount,
+    lastPaymentReference: f.get("reference"),
+    updatedAt:serverTimestamp()
+  }, {merge:true});
+
+  alert("Pago reportado. Queda pendiente de verificación por Beyond Local.");
+  e.target.reset();
+  setDates();
+});
+
+$("#contactForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  try{
+    if(business.slug) await addDoc(collection(db, "publicBusinesses", business.slug, "messages"), {name:f.get("name"),phone:f.get("phone"),message:f.get("message"),createdAt:serverTimestamp()});
+    $("#contactResult").innerHTML = '<div class="alert ok">Consulta enviada correctamente.</div>';
+    e.target.reset();
+  }catch(err){ $("#contactResult").innerHTML = '<div class="alert danger">'+err.message+'</div>'; }
+});
+$("#copyPublicLink").addEventListener("click", async e => {
+  e.preventDefault();
+  try{ await navigator.clipboard.writeText($("#publicLink").value); alert("Enlace copiado."); }
+  catch{ alert("Copia manualmente el enlace."); }
+});
+
+
+const themePresets = {
+  verde:{color:'#0f8b74',secondaryColor:'#13b89b',backgroundColor:'#f4fbf8',cardColor:'#ffffff',textColor:'#17342d'},
+  azul:{color:'#2563eb',secondaryColor:'#06b6d4',backgroundColor:'#f5f8ff',cardColor:'#ffffff',textColor:'#172554'},
+  rosa:{color:'#be185d',secondaryColor:'#f472b6',backgroundColor:'#fff5f8',cardColor:'#ffffff',textColor:'#3b0a22'},
+  oscuro:{color:'#22c55e',secondaryColor:'#14b8a6',backgroundColor:'#0b1613',cardColor:'#10231d',textColor:'#f8fffc'}
+};
+document.querySelectorAll('[data-theme]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const t = themePresets[btn.dataset.theme];
+    const form = document.getElementById('businessForm');
+    if(!t || !form) return;
+    form.color.value = t.color;
+    form.secondaryColor.value = t.secondaryColor;
+    form.backgroundColor.value = t.backgroundColor;
+    form.cardColor.value = t.cardColor;
+    form.textColor.value = t.textColor;
+    const previewBusiness = {...business, ...t};
+    business = previewBusiness;
+    render();
+  });
+});
+
+if(configured){
+  const params = new URLSearchParams(location.search);
+  const publicSlug = params.get("negocio");
+  if(publicSlug){
+    $("#tab-account").classList.add("hidden");
+    $("#tab-admin").classList.add("hidden");
+    $("#accountTab").classList.add("hidden");
+    $("#adminTab").classList.add("hidden");
+    loadPublicBusiness(publicSlug);
+  }else{
+    onAuthStateChanged(auth, async user => {
+      currentUser = user;
+      isSuperAdmin = false;
+      setPanelState(!!user);
+      if(user){
+        try{
+          const adminSnap = await getDoc(doc(db, "admins", user.uid));
+          isSuperAdmin = ADMIN_EMAILS.includes(user.email) || adminSnap.exists();
+        }catch(e){
+          isSuperAdmin = ADMIN_EMAILS.includes(user.email);
+        }
+        setPanelState(true);
+
+        if(isSuperAdmin){
+          businessReady = true;
+          loadAdminData();
+          renderAdminPayments();
+          renderFinanceAdmin();
+          showTab("superadmin");
+        }else{
+          loadPrivateData();
+        }
+      }else{
+        clearListeners();
+        isSuperAdmin = false;
+        adminPaymentReports = [];
+        adminIncomeRecords = [];
+        businessReady = false; business = {...initialBusiness}; products=[]; sales=[]; expenses=[]; clients=[]; orders=[]; payments=[]; subscription={plan:'', price:0, status:'Sin pago reportado', dueDate:'', detail:'Selecciona un plan y reporta tu pago para solicitar la activación del servicio.'};
+        setPanelState(false);
+        render();
+        renderAdminPayments();
+      }
+    });
+  }
+}else{
+  setPanelState(false);
+  render();
+}
+window.firebaseAppReady = true;
+setDates();
+</script>
+</body>
+</html>
